@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KursWalut — Currency Exchange</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════
+       HEADER / NAV
+  ═══════════════════════════════════════════════════ -->
+  <header>
+    <div class="logo">KursWalut<span class="dot">.</span></div>
+    <nav id="nav-auth">
+      <span id="nav-username" class="nav-username hidden"></span>
+      <button id="btn-logout" class="btn-ghost hidden" onclick="logout()">Logout</button>
+    </nav>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════
+       MAIN APP
+  ═══════════════════════════════════════════════════ -->
+  <main>
+
+    <!-- ── Auth Panel (shown when logged out) ──────────── -->
+    <section id="panel-auth" class="panel">
+      <div class="auth-tabs">
+        <button class="tab active" onclick="switchTab('login')">Login</button>
+        <button class="tab" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="form-login" class="auth-form">
+        <h2>Welcome back</h2>
+        <p class="subtitle">Sign in to manage your exchanges</p>
+        <div class="field">
+          <label>Username</label>
+          <input id="login-username" type="text" placeholder="jan_kowalski" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="login-password" type="password" placeholder="••••••••" />
+        </div>
+        <button class="btn-primary" onclick="login()">Sign In</button>
+        <p id="login-msg" class="msg"></p>
+      </div>
+
+      <!-- Register Form -->
+      <div id="form-register" class="auth-form hidden">
+        <h2>Create account</h2>
+        <p class="subtitle">Join to start exchanging currencies</p>
+        <div class="field">
+          <label>Username</label>
+          <input id="reg-username" type="text" placeholder="jan_kowalski" />
+        </div>
+        <div class="field">
+          <label>Password <span class="hint">(min. 6 characters)</span></label>
+          <input id="reg-password" type="password" placeholder="••••••••" />
+        </div>
+        <button class="btn-primary" onclick="register()">Create Account</button>
+        <p id="register-msg" class="msg"></p>
+      </div>
+    </section>
+
+    <!-- ── App Panel (shown when logged in) ────────────── -->
+    <section id="panel-app" class="hidden">
+
+      <!-- Exchange Rates -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Live Exchange Rates <span class="badge">NBP</span></h2>
+          <button class="btn-sm" onclick="loadRates()">↻ Refresh</button>
+        </div>
+        <p id="rates-date" class="rates-date"></p>
+        <div id="rates-search-wrap" class="search-wrap">
+          <input id="rates-search" type="text" placeholder="Search currency (e.g. USD, EUR)..." oninput="filterRates()" />
+        </div>
+        <div id="rates-container" class="rates-grid">
+          <p class="loading-text">Loading rates...</p>
+        </div>
+      </div>
+
+      <!-- New Transaction -->
+      <div class="card">
+        <div class="card-header">
+          <h2>New Transaction</h2>
+        </div>
+        <div class="transaction-form">
+          <div class="field">
+            <label>Currency Code</label>
+            <input id="tx-currency" type="text" placeholder="e.g. USD" maxlength="3" />
+          </div>
+          <div class="field">
+            <label>Amount</label>
+            <input id="tx-amount" type="number" placeholder="100" min="0.01" step="0.01" oninput="calcPreview()" />
+          </div>
+          <div class="field">
+            <label>Rate (PLN)</label>
+            <input id="tx-rate" type="number" placeholder="3.95" step="0.0001" oninput="calcPreview()" />
+          </div>
+          <div class="tx-preview" id="tx-preview">
+            Total: <strong id="tx-total">—</strong> PLN
+          </div>
+          <button class="btn-primary" onclick="createTransaction()">Exchange &amp; Pay</button>
+          <p id="tx-msg" class="msg"></p>
+        </div>
+      </div>
+
+      <!-- Transaction History -->
+      <div class="card">
+        <div class="card-header">
+          <h2>My Transactions</h2>
+          <button class="btn-sm" onclick="loadTransactions()">↻ Refresh</button>
+        </div>
+        <div id="transactions-container">
+          <p class="loading-text">Loading transactions...</p>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ── Edit Modal ──────────────────────────────────── -->
+  <div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3>Edit Transaction</h3>
+      <p class="subtitle">Update the amount for this transaction.</p>
+      <input type="hidden" id="edit-tx-id" />
+      <div class="field">
+        <label>New Amount</label>
+        <input id="edit-tx-amount" type="number" placeholder="200" min="0.01" step="0.01" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="updateTransaction()">Save Changes</button>
+      </div>
+      <p id="edit-msg" class="msg"></p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
